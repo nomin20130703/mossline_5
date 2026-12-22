@@ -1,6 +1,6 @@
 export interface NavLinkItem {
   id: string;
-  analyticsKey: "solutions" | "our_tech" | "company" | "resources";
+  analyticsKey: "solutions" | "our_tech" | "vision" | "accounting";
   label: string;
   targetSectionId?: string;
   targetProgress?: number;
@@ -99,14 +99,14 @@ export const SITE_CONTENT = {
       targetProgress: 0.8,
     },
     {
-      id: "company",
-      analyticsKey: "company",
+      id: "vision",
+      analyticsKey: "vision",
       label: "Алсын хараа",
       targetProgress: 0.24,
     },
     {
-      id: "resources",
-      analyticsKey: "resources",
+      id: "accounting",
+      analyticsKey: "accounting",
       label: "Бүртгэл",
       targetProgress: 0.52,
     },
@@ -316,6 +316,12 @@ export const SITE_CONTENT = {
     backToTop: "Эхлэл рүү буцах",
   },
 
+  contact: {
+    address: "Улаанбаатар хот, Хан-Уул дүүрэг",
+    phoneDisplay: "9007 0740",
+    phoneHref: "tel:+97690070740",
+  },
+
   contactModal: {
     chip: "Холбоо барих",
     title: "Талбайн хэмжилтийн зөвлөгөө авах",
@@ -329,7 +335,10 @@ export const SITE_CONTENT = {
     notesLabel: "Төслийн товч мэдээлэл",
     notesPlaceholder: "Талбайн хэмжээ, байршил эсвэл зорилтот стандартаа бичнэ үү...",
     submitLabel: "Хүсэлт илгээх",
+    sending: "Илгээж байна...",
     errorRequired: "Та нэр болон хүчинтэй имэйл хаягаа оруулна уу.",
+    errorSend: "Хүсэлтийг илгээж чадсангүй. Дахин оролдох эсвэл 9007 0740 дугаарт залгана уу.",
+    unavailableBody: "Онлайн хүсэлт одоогоор түр хаалттай байна. Бидэнтэй 9007 0740 дугаараар холбогдоно уу.",
     successTitle: "Хүсэлтийг хүлээн авлаа",
     successBody: "Манай хээрийн судалгааны баг ажлын 1 өдрийн дотор таны имэйлээр холбогдох болно.",
     successAction: "Хаах",

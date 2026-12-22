@@ -1,12 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { SITE_CONTENT } from "../content/siteContent";
+import { trackEvent } from "../services/analytics";
+import { getContactEndpoint, submitContact } from "../services/contact";
 import { LimeTag } from "./LimeTag";
 
 interface ContactModalProps {
   isOpen: boolean;
   initialTopic: string;
   onClose: () => void;
+}
+
+function renderWithPhoneLink(text: string): React.ReactNode {
+  const { phoneDisplay, phoneHref } = SITE_CONTENT.contact;
+  const parts = text.split(phoneDisplay);
+  if (parts.length < 2) {
+    return text;
+  }
+
+  return parts.map((part, index) => (
+    <React.Fragment key={`${index}-${part.length}`}>
+      {part}
+      {index < parts.length - 1 && (
+        <a
+          href={phoneHref}
+          className="underline underline-offset-2 hover:text-[#4f8a12]"
+        >
+          {phoneDisplay}
+        </a>
+      )}
+    </React.Fragment>
+  ));
 }
 
 export const ContactModal: React.FC<ContactModalProps> = ({
@@ -18,8 +42,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState(initialTopic);
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const isEndpointAvailable = Boolean(getContactEndpoint());
 
   useEffect(() => {
     setTopic(initialTopic);
@@ -42,8 +70,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     return null;
   }
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSending) {
+      return;
+    }
+
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,18 +85,56 @@ export const ContactModal: React.FC<ContactModalProps> = ({
       return;
     }
 
+    // Bots commonly fill hidden fields; report success locally without calling the endpoint.
+    if (website.trim().length > 0) {
+      setErrorMessage("");
+      setIsSubmitted(true);
+      return;
+    }
+
     setErrorMessage("");
-    setIsSubmitted(true);
+    setIsSending(true);
+
+    const ok = await submitContact({
+      full_name: trimmedName,
+      email: trimmedEmail,
+      topic,
+      notes: notes.trim(),
+    });
+
+    setIsSending(false);
+    trackEvent("contact_submit", { result: ok ? "success" : "error" });
+
+    if (ok) {
+      setIsSubmitted(true);
+    } else {
+      setErrorMessage(SITE_CONTENT.contactModal.errorSend);
+    }
   };
 
   const handleResetAndClose = () => {
     setIsSubmitted(false);
+    setIsSending(false);
     setErrorMessage("");
     setFullName("");
     setEmail("");
     setNotes("");
+    setWebsite("");
     onClose();
   };
+
+  const contactDetails = (
+    <p className="mt-5 pt-4 border-t border-[#10291a]/12 text-xs leading-relaxed text-[#4a5a4f] [overflow-wrap:break-word]">
+      <span>{SITE_CONTENT.contact.address}</span>
+      <span aria-hidden="true"> · </span>
+      <a
+        href={SITE_CONTENT.contact.phoneHref}
+        className="text-[#10291a] underline underline-offset-2 hover:text-[#4f8a12]"
+      >
+        {SITE_CONTENT.contact.phoneDisplay}
+      </a>
+    </p>
+  );
 
   return (
     <div
@@ -100,7 +170,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({
           </button>
         </div>
 
-        {isSubmitted ? (
+        {!isEndpointAvailable ? (
+          <div className="mt-6 rounded-xl bg-white p-6 border border-[#10291a]/10">
+            <p className="text-sm leading-relaxed text-[#2c4434]">
+              {renderWithPhoneLink(SITE_CONTENT.contactModal.unavailableBody)}
+            </p>
+            {contactDetails}
+          </div>
+        ) : isSubmitted ? (
           <div className="mt-6 rounded-xl bg-white p-6 border border-[#10291a]/10">
             <h3 className="text-lg font-semibold text-[#10291a]">
               {SITE_CONTENT.contactModal.successTitle}
@@ -121,6 +198,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             <p className="text-sm leading-relaxed text-[#2c4434]">
               {SITE_CONTENT.contactModal.subtitle}
             </p>
+
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+              tabIndex={-1}
+              aria-hidden="true"
+              autoComplete="off"
+              className="sr-only"
+            />
 
             <div>
               <label
@@ -199,18 +287,23 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
             {errorMessage && (
               <p className="text-xs font-medium text-[#9f2b2b]" role="alert">
-                {errorMessage}
+                {renderWithPhoneLink(errorMessage)}
               </p>
             )}
 
             <div className="pt-2 flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-[#c6f35c] text-[#10291a] text-sm font-semibold hover:bg-[#a9dd3a] transition-colors cursor-pointer"
+                disabled={isSending}
+                className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-lg bg-[#c6f35c] text-[#10291a] text-sm font-semibold hover:bg-[#a9dd3a] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {SITE_CONTENT.contactModal.submitLabel}
+                {isSending
+                  ? SITE_CONTENT.contactModal.sending
+                  : SITE_CONTENT.contactModal.submitLabel}
               </button>
             </div>
+
+            {contactDetails}
           </form>
         )}
       </div>

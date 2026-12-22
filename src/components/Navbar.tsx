@@ -61,7 +61,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenContact }) => 
               className="moss-menu-link"
             >
               <span>{link.label}</span>
-              <span className="moss-chev" aria-hidden="true" />
             </button>
           ))}
         </nav>
@@ -109,7 +108,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onOpenContact }) => 
                 className="flex items-center justify-between w-full min-h-[44px] px-3 py-2 text-left text-sm font-medium text-[#10291a] rounded-lg hover:bg-[#10291a]/5 cursor-pointer"
               >
                 <span>{link.label}</span>
-                <span className="moss-chev" aria-hidden="true" />
               </button>
             ))}
           </nav>

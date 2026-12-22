@@ -179,7 +179,18 @@ export const SolutionsSection: React.FC<SolutionsSectionProps> = ({
       </div>
 
       <footer className="mt-16 pt-8 border-t border-[#e0e5e0] flex flex-wrap items-center justify-between gap-4 text-xs text-[#4a5a4f]">
-        <span>{SITE_CONTENT.footer.copyright}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 [overflow-wrap:break-word]">
+          <span>{SITE_CONTENT.footer.copyright}</span>
+          <span aria-hidden="true">·</span>
+          <span>{SITE_CONTENT.contact.address}</span>
+          <span aria-hidden="true">·</span>
+          <a
+            href={SITE_CONTENT.contact.phoneHref}
+            className="text-[#10291a] hover:text-[#4f8a12] transition-colors"
+          >
+            {SITE_CONTENT.contact.phoneDisplay}
+          </a>
+        </div>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

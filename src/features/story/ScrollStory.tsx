@@ -388,6 +388,7 @@ export const ScrollStory: React.FC<ScrollStoryProps> = ({
         <video
           ref={videoRef}
           src={MEDIA_ASSETS.flyInVideoUrl}
+          poster={MEDIA_ASSETS.heroStillUrl}
           muted
           playsInline
           preload="auto"

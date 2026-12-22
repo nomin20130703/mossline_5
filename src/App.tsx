@@ -4,6 +4,7 @@ import { Navbar } from "./components/Navbar";
 import { NavLinkItem, SITE_CONTENT } from "./content/siteContent";
 import { SolutionsSection } from "./features/solutions/SolutionsSection";
 import { ScrollStory } from "./features/story/ScrollStory";
+import { smoothScrollTo } from "./features/story/scrollMath";
 import { trackEvent } from "./services/analytics";
 
 export default function App() {
@@ -20,7 +21,8 @@ export default function App() {
     if (link.targetSectionId) {
       const target = document.getElementById(link.targetSectionId);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
+        const targetTop = target.getBoundingClientRect().top + window.scrollY;
+        smoothScrollTo(targetTop, 600);
       }
       return;
     }
@@ -30,10 +32,10 @@ export default function App() {
         0,
         storyRef.current.offsetHeight - window.innerHeight
       );
-      window.scrollTo({
-        top: storyRef.current.offsetTop + scrollable * link.targetProgress,
-        behavior: "smooth",
-      });
+      smoothScrollTo(
+        storyRef.current.offsetTop + scrollable * link.targetProgress,
+        600
+      );
     }
   };
 
